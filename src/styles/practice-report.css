@@ -1,0 +1,214 @@
+.report-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-4);
+    background: var(--color-shadow);
+}
+
+.report-modal {
+    position: relative;
+    width: min(100%, 28rem);
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: var(--space-5);
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    font-family: var(--font-ui);
+}
+
+.report-close {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    width: 2rem;
+    height: 2rem;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-2);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.report-title {
+    margin: 0 0 var(--space-3);
+    font-size: 1.1rem;
+}
+
+.report-score {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    margin-bottom: var(--space-4);
+}
+
+.report-percent {
+    font-family: var(--font-mono);
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-accent-text);
+}
+
+.report-sub {
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
+
+.report-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.report-stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    background: var(--color-surface-2);
+    border-radius: var(--radius-md);
+}
+
+.report-stat-label {
+    color: var(--color-muted);
+    font-size: 0.8rem;
+}
+
+.report-stat-value {
+    font-family: var(--font-mono);
+    font-weight: 700;
+}
+
+.report-subtitle {
+    margin: 0 0 var(--space-2);
+    font-size: 0.95rem;
+}
+
+.report-empty {
+    margin: 0;
+    color: var(--color-ok);
+}
+
+.report-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.report-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
+.report-row:hover {
+    background: var(--color-accent-soft);
+}
+
+.report-diff {
+    color: var(--color-danger);
+    font-family: var(--font-mono);
+    white-space: nowrap;
+}
+
+.report-more {
+    padding: var(--space-1) var(--space-3);
+    color: var(--color-muted);
+    font-size: 0.85rem;
+}
+.radar {
+    display: block;
+    width: 100%;
+    max-width: 26rem;
+    margin: 0 auto var(--space-3);
+}
+
+.radar-grid {
+    fill: none;
+    stroke: var(--color-border);
+    stroke-width: 1;
+}
+
+.radar-spoke {
+    stroke: var(--color-border);
+    stroke-width: 1;
+}
+
+.radar-shape {
+    fill: var(--color-accent-soft);
+    stroke: var(--color-accent);
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+.radar-dot {
+    fill: var(--color-accent);
+}
+
+.radar-label {
+    fill: var(--color-muted);
+    font-size: 13px;
+}
+
+.radar-value {
+    fill: var(--color-text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.report-skills {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+}
+
+.report-skill {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-1) var(--space-3);
+    font-size: 0.85rem;
+}
+
+.report-skill-score {
+    font-family: var(--font-mono);
+    font-weight: 700;
+}
+
+@media (max-width: 480px) {
+    .report-modal {
+        padding: var(--space-4);
+    }
+
+    .report-percent {
+        font-size: 2.5rem;
+    }
+}

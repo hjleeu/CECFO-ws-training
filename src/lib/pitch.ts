@@ -67,10 +67,13 @@ export async function speakerLeaks(ctx: AudioContext, analyser: AnalyserNode): P
     const osc = ctx.createOscillator()
     const gain = ctx.createGain()
     osc.frequency.value = 440
-    gain.gain.value = 0.2
     osc.connect(gain)
     gain.connect(ctx.destination)
     osc.start()
+
+    const now = ctx.currentTime
+    gain.gain.setValueAtTime(0, now)
+    gain.gain.linearRampToValueAtTime(0.2, now + 0.02)
 
     const buf = new Float32Array(analyser.fftSize)
     let hits = 0
@@ -80,6 +83,9 @@ export async function speakerLeaks(ctx: AudioContext, analyser: AnalyserNode): P
         const p = detectPitch(buf, ctx.sampleRate)
         if (p.clarity > 0.9 && Math.abs(centsOff(p.hz, 69)) < 60) { hits++ }
     }
-    if (ctx.state !== "closed") { osc.stop() }
+    if (ctx.state !== "closed") {
+        gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.03)
+        osc.stop(ctx.currentTime + 0.04)
+    }
     return hits >= 4
 }

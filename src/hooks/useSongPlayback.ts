@@ -2,17 +2,19 @@
 
 import { centsOff, detectPitch, median, openMic, speakerLeaks, TOLERANCE_CENTS } from "@/lib/pitch"
 import { buildClicks, buildPlayback, countIn, PlaySound, scheduleClick, scheduleSound } from "@/lib/playback"
+import { buildReport, Frame, measureEntry, measureRelease, NoteResult, PracticeReport, stdDev } from "@/lib/practiceReport"
 import { Song } from "@/types/MusicNotation"
 import { RefObject, useCallback, useEffect, useRef, useState } from "react"
 
-const LEAD_IN_SECS = 0.15
+const LEAD_IN_SECS = 0.3
 const SKIP_SECS = 0.15
 const MIN_FRAMES = 3
 const MIN_CLARITY = 0.8
 const REACTION_SECS = 0.2 // Supposed delay.
+const MIN_SPREAD_FRAMES = 8
+const JUDGE_LAG_SECS = 0.4
 const RESULT_CLASSES = ["note-ok", "note-off", "note-silent"]
 
-export interface PracticeScore { ok: number; total: number; silent: number }
 export type PracticeError = "mic" | "headphones"
 
 interface NoteWindow {
@@ -20,12 +22,14 @@ interface NoteWindow {
     from: number
     to: number
     cents: number[]
+    frames: number
+    voiced: number
 }
 
 export function useSongPlayback(song: Song, semitones: number, sheetRef: RefObject<HTMLElement | null>, meterRef: RefObject<HTMLElement | null>) {
     const [playing, setPlaying] = useState(false)
     const [practicing, setPracticing] = useState(false)
-    const [score, setScore] = useState<PracticeScore | null>(null)
+    const [report, setReport] = useState<PracticeReport | null>(null)
     const [error, setError] = useState<PracticeError | null>(null)
 
     const songRef = useRef(song)
@@ -48,9 +52,7 @@ export function useSongPlayback(song: Song, semitones: number, sheetRef: RefObje
 
     const stop = useCallback(() => {
         runRef.current++
-        if (rafRef.current !== null) {
-            cancelAnimationFrame(rafRef.current)
-        }
+        if (rafRef.current !== null) { cancelAnimationFrame(rafRef.current) }
         rafRef.current = null
         litRef.current?.classList.remove("note-playing")
         litRef.current = null
@@ -65,7 +67,7 @@ export function useSongPlayback(song: Song, semitones: number, sheetRef: RefObje
     const start = useCallback(async (practice: boolean) => {
         const run = ++runRef.current
         setError(null)
-        setScore(null)
+        setReport(null)
         sheetRef.current?.querySelectorAll(".note-ok, .note-off, .note-silent").forEach(el => el.classList.remove(...RESULT_CLASSES))
 
         const plan = buildPlayback(songRef.current, semitonesRef.current)
@@ -97,24 +99,55 @@ export function useSongPlayback(song: Song, semitones: number, sheetRef: RefObje
                 s,
                 from: s.start * spu + shift + Math.min(SKIP_SECS, 0.4 * s.dur * spu),
                 to: (s.start + s.dur) * spu + shift,
-                cents: []
+                cents: [],
+                frames: 0,
+                voiced: 0
             })) : []
 
             const buf = analyser ? new Float32Array(analyser.fftSize) : null
-            const endSec = plan.total * spu + shift + 0.1
-            let okCount = 0
-            let silentCount = 0
-            const judge = (w: NoteWindow) => {
-                const verdict = w.cents.length < MIN_FRAMES ? "silent" : Math.abs(median(w.cents)) <= TOLERANCE_CENTS ? "ok" : "off"
-                if (verdict === "ok") { okCount++ }
-                if (verdict === "silent") { silentCount++ }
-                
+            const endSec = plan.total * spu + shift + JUDGE_LAG_SECS + 0.1
+            const frames: Frame[] = []
+            const results: NoteResult[] = []
+            const judge = (w: NoteWindow, wIdx: number) => {
+                const sung = w.cents.length >= MIN_FRAMES
+                const med = median(w.cents)
+                const verdict = !sung ? "silent" : Math.abs(med) <= TOLERANCE_CENTS ? "ok" : "off"
+
+                const dur = w.s.dur * spu
+                const heard = w.s.start * spu + (ctx.outputLatency || 0)
+                const prev = windows[wIdx - 1]
+                const prevMidis = prev !== undefined && prev.s.start + prev.s.dur >= w.s.start - 0.01 ? prev.s.midis : []
+                const entry = sung ? measureEntry(frames, heard, dur, prevMidis, w.s.midis) : null
+                const following = plan.sounds[plan.sounds.indexOf(w.s) + 1]
+                const release = entry && (following === undefined || following.midis.length === 0)
+                                ? measureRelease(frames, heard + entry.delay, dur)
+                                : null
+
+                const nt = songRef.current.measures[w.s.measure].notes[w.s.note]
+                const label = [nt.lyrics.find(l => l.char)?.char, nt.note.replace(/[/.^]/g, '')].filter(Boolean).join(' ')
+                results.push({
+                    measure: w.s.measure,
+                    note: w.s.note,
+                    label,
+                    cents: sung ? Math.round(med) : null,
+                    verdict,
+                    delay: entry ? entry.delay : null,
+                    dur,
+                    spread: w.cents.length >= MIN_SPREAD_FRAMES ? stdDev(w.cents) : null,
+                    release,
+                    frames: w.frames,
+                    voiced: w.voiced,
+                    attack: entry ? entry.attack : null
+                })
+
+                // Repeated measures are judged again.
                 const el = columns.get(`${w.s.measure}-${w.s.note}`)
                 el?.classList.remove(...RESULT_CLASSES)
                 el?.classList.add(`note-${verdict}`)
             }
             let shown = -1
-            let wi = 0
+            let wi = 0 // Current note.
+            let ji = 0 // Next note to judge.
             let frame = 0
             rowRef.current = -1
 
@@ -143,17 +176,25 @@ export function useSongPlayback(song: Song, semitones: number, sheetRef: RefObje
                 }
 
                 if (analyser && buf) {
-                    while (wi < windows.length && sec >= windows[wi].to) {
-                        judge(windows[wi])
-                        wi++
+                    while (wi < windows.length && sec >= windows[wi].to) { wi++ }
+                    while (ji < windows.length && sec >= windows[ji].to + JUDGE_LAG_SECS) {
+                        judge(windows[ji], ji)
+                        ji++
                     }
 
                     frame++
                     if (frame % 2 === 0) {
                         analyser.getFloatTimeDomainData(buf)
                         const p = detectPitch(buf, ctx.sampleRate)
+                        const voiced = p.clarity >= MIN_CLARITY
+                        frames.push({ sec, hz: p.hz, voiced })
                         const w = windows[wi]
-                        const active = w !== undefined && p.clarity >= MIN_CLARITY && sec >= w.from && sec < w.to
+                        const inWindow = w !== undefined && sec >= w.from && sec < w.to
+                        if (inWindow) {
+                            w.frames++
+                            if (voiced) { w.voiced++ }
+                        }
+                        const active = inWindow && voiced
                         const near = active ? w.s.midis.map(m => centsOff(p.hz, m)).reduce((a, b) => (Math.abs(b) < Math.abs(a) ? b : a)) : 0
                         if (active) { w.cents.push(near) }
 
@@ -169,7 +210,7 @@ export function useSongPlayback(song: Song, semitones: number, sheetRef: RefObje
                 if (sec < endSec) {
                     rafRef.current = requestAnimationFrame(tick)
                 } else {
-                    if (analyser) { setScore({ ok: okCount, total: windows.length, silent: silentCount }) }
+                    if (analyser) { setReport(buildReport(results)) }
                     stop()
                 }
             }
@@ -202,7 +243,12 @@ export function useSongPlayback(song: Song, semitones: number, sheetRef: RefObje
         }
     }, [sheetRef, meterRef, stop])
 
-    useEffect(() => stop, [song.slug, stop])
+    // Switching song in worship sets, clear and reset.
+    useEffect(() => () => {
+        stop()
+        setReport(null)
+        sheetRef.current?.querySelectorAll(".note-ok, .note-off, .note-silent").forEach(el => el.classList.remove(...RESULT_CLASSES))
+    }, [song.slug, stop, sheetRef])
 
     const toggle = useCallback(() => {
         if (playing) {
@@ -216,5 +262,5 @@ export function useSongPlayback(song: Song, semitones: number, sheetRef: RefObje
         } else { void start(true) }
     }, [playing, start, stop])
 
-    return { playing, practicing, score, error, toggle, togglePractice }
+    return { playing, practicing, report, error, toggle, togglePractice }
 }

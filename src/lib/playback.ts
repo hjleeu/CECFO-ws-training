@@ -110,9 +110,13 @@ export function scheduleSound(ctx: AudioContext, s: PlaySound, t0: number, secPe
         osc.type = "triangle"
         osc.frequency.value = 440 * 2 ** ((m - 69) / 12)
 
+        const dur = end - t
+        const attack = Math.min(0.02, dur / 4) // Fade in.
+        const release = Math.min(0.08, dur / 2) // Fade out.
+
         gain.gain.setValueAtTime(0, t)
-        gain.gain.linearRampToValueAtTime(level, t + 0.02)
-        gain.gain.linearRampToValueAtTime(level * 0.5, Math.max(t + 0.02, end - 0.08))
+        gain.gain.linearRampToValueAtTime(level, t + attack)
+        gain.gain.linearRampToValueAtTime(level * 0.5, end - release)
         gain.gain.linearRampToValueAtTime(0, end)
 
         osc.connect(gain)
@@ -134,7 +138,8 @@ export function scheduleClick(ctx: AudioContext, time: number, accent: boolean) 
     const gain = ctx.createGain()
 
     osc.frequency.value = accent ? 1500 : 1000
-    gain.gain.setValueAtTime(0.5, time)
+    gain.gain.setValueAtTime(0, time)
+    gain.gain.linearRampToValueAtTime(0.5, time + 0.002)
     gain.gain.exponentialRampToValueAtTime(0.001, time + 0.05)
     osc.connect(gain)
     gain.connect(ctx.destination)

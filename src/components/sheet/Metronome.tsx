@@ -69,10 +69,10 @@ export function Metronome({ bpm, onBpmChange, timeSignature = "4/4" }: Props) {
     const ctx = audioCtxRef.current
 
     const tone = accent === "Forte"
-      ? { freq: 1500, gain: 1.52 }
+      ? { freq: 1500, gain: 0.8 }
       : accent === "Mezzoforte"
-        ? { freq: 1200, gain: 1.37 }
-        : { freq: 800, gain: 0.99 }
+        ? { freq: 1200, gain: 0.7 }
+        : { freq: 800, gain: 0.5 }
 
     const osc = ctx.createOscillator()
     const envelope = ctx.createGain()

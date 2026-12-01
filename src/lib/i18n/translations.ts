@@ -92,6 +92,33 @@ export const translations = {
             p3: "未经权利人许可，请勿将本站内容转载、复制、传播或用于商业用途。",
             p4: "如您是权利人，认为本站内容侵犯了您的合法权益，请通过下方联系方式与我们联系。我们收到通知并核实后，将及时删除或修改相关内容。",
             contactLabel: "联系方式"
+        },
+        practice: {
+            practiceMode: "练习",
+            micError: "未连接有效麦克风",
+            headphoneError: "请佩戴耳机后重试",
+            result: "练习结果",
+            skills: {
+                pitch: "音准",
+                rhythm: "进拍准确率",
+                stability: "长音稳定性",
+                fluency: "流畅度",
+                attack: "起音",
+                release: "收音"
+            },
+            averagePitch: "平均音高偏差",
+            onPitch: "在调上",
+            notSung: "没唱",
+            outOfTune: "走调",
+            higher: "偏高",
+            lower: "偏低",
+            entryDelay: "进拍延迟",
+            late: "偏晚",
+            early: "偏早",
+            noteToReview: "需要加强的音",
+            goodJob: "完美无瑕",
+            bar: "第{n}小节",
+            andMore: "... 以及{}个"
         }
     },
     it: {
@@ -185,6 +212,33 @@ export const translations = {
             p3: "Si prega di non riprodurre, copiare, diffondere né utilizzare a fini commerciali tali contenuti senza il permesso dei titolari dei diritti.",
             p4: "Se sei un titolare dei diritti e ritieni che un contenuto del sito violi i tuoi diritti, scrivici ai recapiti indicati qui sotto. Dopo aver ricevuto la segnalazione e averla verificata, rimuoveremo o correggeremo tempestivamente il contenuto in questione.",
             contactLabel: "Contatti"
+        },
+        practice: {
+            practiceMode: "Allenati!",
+            micError: "Nessun dispositivo di entrata valido",
+            headphoneError: "Collegati con le cuffie",
+            result: "Risultato",
+            skills: {
+                pitch: "Intonazione",
+                rhythm: "Ritmo",
+                stability: "Stabilità",
+                fluency: "Fluidità",
+                attack: "Attacco",
+                release: "Chiusura"
+            },
+            averagePitch: "Intonazione media",
+            onPitch: "Intonato",
+            notSung: "Non cantante",
+            outOfTune: "Stonate",
+            higher: "più alto",
+            lower: "più basso",
+            entryDelay: "Ritardo di ingresso",
+            late: "in ritardo",
+            early: "in anticipo",
+            noteToReview: "Note da rivedere",
+            goodJob: "Ottimo lavoro, niente da rivedere.",
+            bar: "Battuta {n}",
+            andMore: "... e {n} ancora"
         }
     },
     en: {
@@ -278,6 +332,33 @@ export const translations = {
             p3: "Please do not reproduce, copy, distribute or use this content commercially without permission from the rights holders.",
             p4: "If you are a rights holder and believe that any content on this site infringes your rights, please contact us using the details below. Once we receive your notice and verify it, we will promptly remove or amend the content concerned.",
             contactLabel: "Contact"
+        },
+        practice: {
+            practiceMode: "Practice",
+            micError: "No input devices detected",
+            headphoneError: "Please use headphones",
+            result: "Result",
+            skills: {
+                pitch: "Pitch",
+                rhythm: "Rhythm",
+                stability: "Stability",
+                fluency: "Fluency",
+                attack: "Attack",
+                release: "Release"
+            },
+            averagePitch: "Average pitch",
+            onPitch: "on pitch",
+            notSung: "not sung",
+            outOfTune: "out of tune",
+            higher: "higher",
+            lower: "lower",
+            entryDelay: "Entry delay",
+            late: "late",
+            early: "early",
+            noteToReview: "Note to review",
+            goodJob: "Good job, nothing needs to review.",
+            bar: "Bar {n}",
+            andMore: "... and {n} more"
         }
     }
 }
